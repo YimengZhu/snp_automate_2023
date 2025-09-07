@@ -1,0 +1,120 @@
+<?xml version="1.0" ?>
+<robot name="ur5e_workcell" xmlns:xacro="http://ros.org/wiki/xacro" xmlns:tesseract="https://github.com/tesseract-robotics/tesseract" tesseract:make_convex="true">
+  
+  <!-- Include UR5e robot -->
+  <xacro:include filename="$(find snp_automate_2023)/urdf/ur5e/ur5e_macro.xacro"/>
+  <xacro:ur5e prefix=""/>
+
+  <!-- Include ROS2 Control -->
+  <xacro:include filename="$(find snp_automate_2023)/urdf/ros2_control_ur5e.xacro"/>
+  <xacro:snp_blending_ros2_control_ur5e name="SNP Automate 2023 ROS2 Control UR5e" prefix=""/>
+
+  <!-- Materials -->
+  <material name="light_gray">
+    <color rgba="0.7 0.7 0.7 1"/>
+  </material>
+
+  <material name="dark_gray">
+    <color rgba="0.3 0.3 0.3 1"/>
+  </material>
+  
+  <!-- World frame -->
+  <link name="world"/>
+
+  <!-- Add Floor -->
+  <xacro:property name="length" value="9.0"/>
+  <xacro:property name="width" value="6.0"/>
+  <link name="floor">
+    <visual>
+      <origin xyz="0 -${width/10} 0.001" rpy="0 0 0"/>
+      <geometry>
+        <box size="${length} ${width} 0.001"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 -${width/10} 0.001" rpy="0 0 0"/>
+      <geometry>
+        <box size="${length} ${width} 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="world_to_floor" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="world"/>
+    <child link="floor"/>
+  </joint>
+
+  <!-- Add table -->
+  <link name="table">
+    <visual>
+      <geometry>
+        <mesh filename="package://snp_automate_2023/meshes/visual/steel_table.ply"/>
+      </geometry>
+      <material name="dark_gray"/>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://snp_automate_2023/meshes/collision/steel_table.ply"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0 0 0.726" rpy="0 0 0"/>
+      <geometry>
+        <box size="1.9 0.95 0.05"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="floor_to_table" type="fixed">
+    <parent link="floor"/>
+    <child link="table"/>
+  </joint>
+
+  <!-- Mount UR5e on table - positioned closer to scan area -->
+  <joint name="table_to_base" type="fixed">
+    <parent link="table"/>
+    <child link="base_link"/>
+    <origin xyz="-0.1 0 0.723" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Simple virtual end effector - no collision geometry -->
+  <link name="ee"/>
+  <joint name="tool0_to_ee" type="fixed">
+    <parent link="tool0"/>
+    <child link="ee"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Camera calibration - using hardcoded values for now -->
+  <xacro:arg name="ros_distro" default="humble"/>
+  <xacro:if value="${'$(arg ros_distro)' > 'foxy'}">
+    <xacro:property name="camera_cal" value="${xacro.load_yaml('$(find snp_automate_2023)/config/calibration.yaml')}" />
+  </xacro:if>
+  <xacro:unless value="${'$(arg ros_distro)' > 'foxy'}">
+    <xacro:property name="camera_cal" value="${load_yaml('$(find snp_automate_2023)/config/calibration.yaml')}" />
+  </xacro:unless>
+
+  <link name="camera_color_optical_frame"/>
+  <joint name="tool0_to_camera" type="fixed">
+    <parent link="tool0"/>
+    <child link="camera_color_optical_frame"/>
+    <origin xyz="${camera_cal['camera_mount_to_camera_pos']['x']} ${camera_cal['camera_mount_to_camera_pos']['y']} ${camera_cal['camera_mount_to_camera_pos']['z']}"
+            rpy="${camera_cal['camera_mount_to_camera_rpy']['x']} ${camera_cal['camera_mount_to_camera_rpy']['y']} ${camera_cal['camera_mount_to_camera_rpy']['z']}" />
+  </joint>
+
+  <link name="cal_target_frame"/>
+  <joint name="target_mount_to_target" type="fixed">
+    <parent link="base_link"/>
+    <child link="cal_target_frame"/>
+    <origin xyz="${camera_cal['target_mount_to_target_pos']['x']} ${camera_cal['target_mount_to_target_pos']['y']} ${camera_cal['target_mount_to_target_pos']['z']}"
+            rpy="${camera_cal['target_mount_to_target_rpy']['x']} ${camera_cal['target_mount_to_target_rpy']['y']} ${camera_cal['target_mount_to_target_rpy']['z']}" />
+  </joint>
+
+  <!-- Virtual TCP - no collision geometry -->
+  <link name="sand_tcp"/>
+  <joint name="sand_tcp_joint" type="fixed">
+    <parent link="tool0"/>
+    <child link="sand_tcp"/>
+    <origin xyz="0 0 0.15" rpy="0 3.1416 0"/>
+  </joint>
+</robot>

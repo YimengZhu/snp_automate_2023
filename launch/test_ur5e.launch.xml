@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="robot_description" default="$(command 'xacro $(find-pkg-share snp_automate_2023)/urdf/workcell_ur5e.xacro')"/>
+  <arg name="robot_description_semantic" default="$(command 'cat $(find-pkg-share snp_automate_2023)/config/workcell_ur5e.srdf')"/>
+  <arg name="use_gui" default="true"/>
+  <arg name="rviz" default="true"/>
+  <arg name="rviz_config" default="$(find-pkg-share snp_automate_2023)/config/rviz_base_config.rviz" if="$(var rviz)"/>
+
+  <node pkg="joint_state_publisher" exec="joint_state_publisher">
+    <param name="source_list" value="[robot_joint_states, joint_state_broadcaster/joint_states]"/>
+  </node>
+
+  <!-- Separate joint state publisher for preview namespace initialization -->
+  <!-- <node pkg="joint_state_publisher" exec="joint_state_publisher" name="preview_joint_publisher">
+    <remap from="joint_states" to="/preview"/>
+    <param name="source_list" value="[robot_joint_states]"/>
+    <param name="rate" value="30.0"/>
+  </node> -->
+
+  <group if="$(var use_gui)">
+    <node pkg="joint_state_publisher_gui" exec="joint_state_publisher_gui" name="joint_state_publisher_gui" output="screen">
+      <remap from="joint_states" to="robot_joint_states"/>
+      <!-- UR5e home position initial values -->
+      <param name="zeros.shoulder_pan_joint" value="3.1416"/>
+      <param name="zeros.shoulder_lift_joint" value="-1.5708"/>
+      <param name="zeros.elbow_joint" value="1.5708"/>
+      <param name="zeros.wrist_1_joint" value="-1.5708"/>
+      <param name="zeros.wrist_2_joint" value="-1.5708"/>
+      <param name="zeros.wrist_3_joint" value="0.0"/>
+    </node>
+  </group>
+
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
+    <param name="robot_description" value="$(var robot_description)"/>
+  </node>
+
+  <group if="$(var rviz)">
+    <node pkg="rviz2" exec="rviz2" args="-d $(var rviz_config)">
+      <param name="robot_description" value="$(var robot_description)"/>
+      <param name="robot_description_semantic" value="$(var robot_description_semantic)"/>
+    </node>
+  </group>
+</launch>

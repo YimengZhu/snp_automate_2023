@@ -2,8 +2,6 @@
 <root BTCPP_format="4">
   <BehaviorTree ID="freespace_motion">
     <Sequence>
-      <StartPointQueueMode name="Enable Robot"
-                           service_name="start_point_queue_mode"/>
       <GetCurrentJointState topic_name="/joint_states"
                             current_state="{current_state}"/>
       <UpdateTrajectoryStartState name="Update Trajectory Start State"
@@ -90,8 +88,6 @@
 
   <BehaviorTree ID="motion">
     <Sequence>
-      <StartPointQueueMode name="Enable Robot"
-                           service_name="start_point_queue_mode"/>
       <GetCurrentJointState topic_name="/joint_states"
                             current_state="{current_state}"/>
       <UpdateTrajectoryStartState name="Update Trajectory Start State"
@@ -235,8 +231,6 @@
                                   joint_state="{current_state}"
                                   input_trajectory="{approach}"
                                   output="{updated_approach}"/>
-      <StartPointQueueMode name="Enable Robot"
-                           service_name="start_point_queue_mode"/>
       <FollowJointTrajectoryAction name="Execute Scan Approach Motion"
                                    action_name="{follow_joint_trajectory_action}"
                                    trajectory="{updated_approach}"/>
@@ -359,11 +353,6 @@
       <input_port name="index"
                   default="0"/>
     </Decorator>
-    <Action ID="StartPointQueueMode"
-            editable="true">
-      <input_port name="service_name"
-                  default="start_point_queue_mode"/>
-    </Action>
     <Action ID="StartReconstructionService"
             editable="true">
       <input_port name="service_name"
