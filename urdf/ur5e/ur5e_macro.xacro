@@ -133,7 +133,7 @@
       <child link="${prefix}shoulder_link"/>
       <origin xyz="0 0 0.1625" rpy="0 0 0"/>
       <axis xyz="0 0 1"/>
-      <limit lower="${radians(-360)}" upper="${radians(360)}" effort="150" velocity="${radians(180)}"/>
+      <limit lower="${radians(-90)}" upper="${radians(90)}" effort="150" velocity="${radians(180)}"/>
     </joint>
     
     <!-- shoulder_lift_joint shoulder_link -> upper_arm_link -->
@@ -142,7 +142,7 @@
       <child link="${prefix}upper_arm_link"/>
       <origin xyz="0 0 0" rpy="${radians(90)} 0 0"/>
       <axis xyz="0 0 1"/>
-      <limit lower="${radians(-360)}" upper="${radians(360)}" effort="150" velocity="${radians(180)}"/>
+      <limit lower="${radians(-180)}" upper="${radians(0)}" effort="150" velocity="${radians(180)}"/>
     </joint>
     
     <!-- elbow_joint upper_arm_link -> forearm_link -->
@@ -151,7 +151,7 @@
       <child link="${prefix}forearm_link"/>
       <origin xyz="-0.425 0 0" rpy="0 0 0"/>
       <axis xyz="0 0 1"/>
-      <limit lower="${radians(-180)}" upper="${radians(180)}" effort="150" velocity="${radians(180)}"/>
+      <limit lower="${radians(0)}" upper="${radians(180)}" effort="150" velocity="${radians(180)}"/>
     </joint>
     
     <!-- wrist_1_joint forearm_link -> wrist_1_link -->

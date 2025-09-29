@@ -2,20 +2,13 @@ kinematic_plugins:
   search_libraries: []
   inv_kin_plugins:
     manipulator:
-      default: URInvKin
+      default: KDLInvKinChainLMA
       plugins:
-        URInvKin:
-          class: URInvKinFactory
+        KDLInvKinChainLMA:
+          class: KDLInvKinChainLMAFactory
           config:
             base_link: base_link
-            tip_link: tool0
-            params:
-              d1: 0.1625
-              a2: -0.425
-              a3: -0.3922
-              d4: 0.1333
-              d5: 0.0997
-              d6: 0.0996
+            tip_link: sand_tcp
 contact_manager_plugins:
   search_paths:
     - /usr/local/lib

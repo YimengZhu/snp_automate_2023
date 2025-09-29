@@ -10,18 +10,10 @@
     <param name="source_list" value="[robot_joint_states, joint_state_broadcaster/joint_states]"/>
   </node>
 
-  <!-- Separate joint state publisher for preview namespace initialization -->
-  <!-- <node pkg="joint_state_publisher" exec="joint_state_publisher" name="preview_joint_publisher">
-    <remap from="joint_states" to="/preview"/>
-    <param name="source_list" value="[robot_joint_states]"/>
-    <param name="rate" value="30.0"/>
-  </node> -->
-
   <group if="$(var use_gui)">
     <node pkg="joint_state_publisher_gui" exec="joint_state_publisher_gui" name="joint_state_publisher_gui" output="screen">
       <remap from="joint_states" to="robot_joint_states"/>
-      <!-- UR5e home position initial values -->
-      <param name="zeros.shoulder_pan_joint" value="3.1416"/>
+      <param name="zeros.shoulder_pan_joint" value="0"/>
       <param name="zeros.shoulder_lift_joint" value="-1.5708"/>
       <param name="zeros.elbow_joint" value="1.5708"/>
       <param name="zeros.wrist_1_joint" value="-1.5708"/>
