@@ -1,0 +1,89 @@
+<?xml version="1.0" ?>
+<robot name="fr3" xmlns:xacro="http://ros.org/wiki/xacro" xmlns:tesseract="https://github.com/tesseract-robotics/tesseract" tesseract:make_convex="true">
+  <xacro:arg name="sim" default="true"/>
+  <xacro:arg name="robot_ip" default="192.168.1.2"/>
+
+  <xacro:include filename="$(find snp_automate_2023)/urdf/fr3/fr3_macro.xacro" />
+  <xacro:fr3 prefix=""/>
+
+  <xacro:include filename="$(find snp_automate_2023)/urdf/ros2_control_fr3.xacro"/>
+  <xacro:snp_ros2_control_fr3 name="SNP ROS2 Control FR3" prefix="" sim="$(arg sim)" robot_ip="$(arg robot_ip)"/>
+
+  <!-- Add World -->
+  <material name="light_gray">
+    <color rgba="0.7 0.7 0.7 1"/>
+  </material>
+
+  <material name="dark_gray">
+    <color rgba="0.3 0.3 0.3 1"/>
+  </material>
+
+  <link name="world"/>
+
+  <!-- Add Floor -->
+  <xacro:property name="length" value="9.0"/>
+  <xacro:property name="width" value="6.0"/>
+  <link name="floor">
+    <visual>
+      <origin xyz="0 -${width/10} 0.001" rpy="0 0 0"/>
+      <geometry>
+        <box size="${length} ${width} 0.001"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 -${width/10} 0.001" rpy="0 0 0"/>
+      <geometry>
+        <box size="${length} ${width} 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="world_to_floor" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="world"/>
+    <child link="floor"/>
+  </joint>
+
+  <!-- Add table -->
+  <link name="table">
+    <visual>
+      <geometry>
+        <mesh filename="package://snp_automate_2023/meshes/visual/steel_table.ply"/>
+      </geometry>
+      <material name="light_gray"/>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://snp_automate_2023/meshes/collision/steel_table.ply"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="world_to_table" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="world"/>
+    <child link="table"/>
+  </joint>
+
+  <!-- Mount FR3 to table -->
+  <joint name="table_to_base_link" type="fixed">
+    <origin xyz="-0.5 0 0.723" rpy="0 0 0"/>
+    <parent link="table"/>
+    <child link="base_link"/>
+  </joint>
+
+  <!-- Camera mount and calibration -->
+  <link name="camera_color_optical_frame"/>
+  <joint name="tool0_to_camera" type="fixed">
+    <parent link="tool0"/>
+    <child link="camera_color_optical_frame"/>
+    <origin xyz="-0.009463772255651237 -0.1031312457873824 0.03876615960446108" rpy="1.583081030251112 -3.122182762672128 0.002948343264348896" />
+  </joint>
+
+  <!-- Tool TCP -->
+  <link name="buffy_tcp"/>
+  <joint name="buffy_tcp_joint" type="fixed">
+    <parent link="tool0"/>
+    <child link="buffy_tcp"/>
+    <origin xyz="0 0 0.1" rpy="${pi} 0 0"/>
+  </joint>
+
+</robot>
