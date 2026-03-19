@@ -1,0 +1,120 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:macro name="ur5" params="prefix">
+    <!-- UR5 robot macro using standard ur_description parameters -->
+    <!-- All values are evaluated from standard UR5 configuration -->
+
+    <!-- Links -->
+    <link name="${prefix}base_link"/>
+    <link name="${prefix}base_link_inertia"/>
+    <link name="${prefix}shoulder_link"/>
+    <link name="${prefix}upper_arm_link"/>
+    <link name="${prefix}forearm_link"/>
+    <link name="${prefix}wrist_1_link"/>
+    <link name="${prefix}wrist_2_link"/>
+    <link name="${prefix}wrist_3_link"/>
+    <link name="${prefix}ft_frame"/>
+    <link name="${prefix}flange"/>
+    <link name="${prefix}tool0"/>
+
+    <!-- Compatibility base link alias for existing workcell files -->
+    <link name="${prefix}base"/>
+
+    <!-- Joints -->
+    <!-- base_link to base (compatibility alias) -->
+    <joint name="${prefix}base_link_to_base" type="fixed">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}base"/>
+      <origin xyz="0 0 0" rpy="0 0 3.141592653589793"/>
+    </joint>
+
+    <!-- base_link to base_link_inertia (standard ur_description structure) -->
+    <joint name="${prefix}base_link-base_link_inertia" type="fixed">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}base_link_inertia"/>
+      <origin xyz="0 0 0" rpy="0 0 3.141592653589793"/>
+    </joint>
+
+    <!-- shoulder_pan_joint base_link_inertia to shoulder_link -->
+    <joint name="${prefix}shoulder_pan_joint" type="revolute">
+      <parent link="${prefix}base_link_inertia"/>
+      <child link="${prefix}shoulder_link"/>
+      <origin xyz="0 0 0.089159" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-6.283185307179586" upper="6.283185307179586" effort="150.0" velocity="3.141592653589793"/>
+      <dynamics damping="0" friction="0"/>
+    </joint>
+
+    <!-- shoulder_lift_joint shoulder_link to upper_arm_link -->
+    <joint name="${prefix}shoulder_lift_joint" type="revolute">
+      <parent link="${prefix}shoulder_link"/>
+      <child link="${prefix}upper_arm_link"/>
+      <origin xyz="0 0 0" rpy="1.570796327 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-6.283185307179586" upper="6.283185307179586" effort="150.0" velocity="3.141592653589793"/>
+      <dynamics damping="0" friction="0"/>
+    </joint>
+
+    <!-- elbow_joint upper_arm_link to forearm_link -->
+    <joint name="${prefix}elbow_joint" type="revolute">
+      <parent link="${prefix}upper_arm_link"/>
+      <child link="${prefix}forearm_link"/>
+      <origin xyz="-0.425 0 0" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-3.141592653589793" upper="3.141592653589793" effort="150.0" velocity="3.141592653589793"/>
+      <dynamics damping="0" friction="0"/>
+    </joint>
+
+    <!-- wrist_1_joint forearm_link to wrist_1_link -->
+    <joint name="${prefix}wrist_1_joint" type="revolute">
+      <parent link="${prefix}forearm_link"/>
+      <child link="${prefix}wrist_1_link"/>
+      <origin xyz="-0.39225 0 0.10915" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-6.283185307179586" upper="6.283185307179586" effort="28.0" velocity="3.141592653589793"/>
+      <dynamics damping="0" friction="0"/>
+    </joint>
+
+    <!-- wrist_2_joint wrist_1_link to wrist_2_link -->
+    <joint name="${prefix}wrist_2_joint" type="revolute">
+      <parent link="${prefix}wrist_1_link"/>
+      <child link="${prefix}wrist_2_link"/>
+      <origin xyz="0 -0.09465 0" rpy="1.570796327 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-6.283185307179586" upper="6.283185307179586" effort="28.0" velocity="3.141592653589793"/>
+      <dynamics damping="0" friction="0"/>
+    </joint>
+
+    <!-- wrist_3_joint wrist_2_link to wrist_3_link -->
+    <joint name="${prefix}wrist_3_joint" type="revolute">
+      <parent link="${prefix}wrist_2_link"/>
+      <child link="${prefix}wrist_3_link"/>
+      <origin xyz="0 0.0823 0" rpy="1.570796326589793 3.141592653589793 3.141592653589793"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-6.283185307179586" upper="6.283185307179586" effort="28.0" velocity="3.141592653589793"/>
+      <dynamics damping="0" friction="0"/>
+    </joint>
+
+    <!-- wrist_3_link-ft_frame wrist_3_link to ft_frame -->
+    <joint name="${prefix}wrist_3_link-ft_frame" type="fixed">
+      <parent link="${prefix}wrist_3_link"/>
+      <child link="${prefix}ft_frame"/>
+      <origin xyz="0 0 0" rpy="3.141592653589793 0 0"/>
+    </joint>
+
+    <!-- wrist_3-flange wrist_3_link to flange -->
+    <joint name="${prefix}wrist_3-flange" type="fixed">
+      <parent link="${prefix}wrist_3_link"/>
+      <child link="${prefix}flange"/>
+      <origin xyz="0 0 0" rpy="0 -1.570796326794897 -1.570796326794897"/>
+    </joint>
+
+    <!-- flange-tool0 flange to tool0 -->
+    <joint name="${prefix}flange-tool0" type="fixed">
+      <parent link="${prefix}flange"/>
+      <child link="${prefix}tool0"/>
+      <origin xyz="0 0 0" rpy="1.570796326794897 0 1.570796326794897"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

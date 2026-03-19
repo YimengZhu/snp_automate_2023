@@ -64,11 +64,6 @@ Visualization Manager:
           Alpha: 1
           Show Axes: false
           Show Trail: false
-        base_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
         camera_color_optical_frame:
           Alpha: 1
           Show Axes: false
@@ -147,8 +142,6 @@ Visualization Manager:
         All Enabled: true
         base:
           Value: true
-        base_link:
-          Value: true
         camera_color_optical_frame:
           Value: true
         ee:
@@ -184,24 +177,21 @@ Visualization Manager:
       Show Names: true
       Tree:
         world:
-          floor:
-            table:
-              base_link:
-                base:
-                  {}
-                link_1_s:
-                  link_2_l:
-                    link_3_u:
-                      link_4_r:
-                        link_5_b:
-                          link_6_t:
-                            tool0:
-                              camera_color_optical_frame:
-                                {}
-                              ee:
-                                {}
-                              sand_tcp:
-                                {}
+          base:
+              {}
+            link_1_s:
+              link_2_l:
+                link_3_u:
+                  link_4_r:
+                    link_5_b:
+                      link_6_t:
+                        tool0:
+                          camera_color_optical_frame:
+                            {}
+                          ee:
+                            {}
+                          sand_tcp:
+                            {}
             target_cal_frame:
               {}
       Update Interval: 0

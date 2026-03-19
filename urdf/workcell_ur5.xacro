@@ -1,0 +1,162 @@
+<?xml version="1.0" ?>
+<robot name="ur5_workcell" xmlns:xacro="http://ros.org/wiki/xacro" xmlns:tesseract="https://github.com/tesseract-robotics/tesseract" tesseract:make_convex="true">
+
+  <xacro:arg name="robot_ip" default="0.0.0.0"/>
+  <xacro:arg name="sim_robot" default="false"/>
+
+  <xacro:arg name="use_fake_hardware" default="$(arg sim_robot)"/>
+  <xacro:arg name="fake_sensor_commands" default="$(arg sim_robot)"/>
+  <xacro:arg name="script_filename" default="$(find ur_client_library)/resources/external_control.urscript"/>
+  <xacro:arg name="output_recipe_filename" default="$(find ur_robot_driver)/resources/rtde_output_recipe.txt"/>
+  <xacro:arg name="input_recipe_filename" default="$(find ur_robot_driver)/resources/rtde_input_recipe.txt"/>
+  <xacro:arg name="headless_mode" default="false"/>
+
+
+  <!-- Materials -->
+  <material name="light_gray">
+    <color rgba="0.7 0.7 0.7 1"/>
+  </material>
+
+  <material name="dark_gray">
+    <color rgba="0.3 0.3 0.3 1"/>
+  </material>
+  
+  <link name="world"/>
+
+  <link name="table">
+    <visual>
+      <geometry>
+        <mesh filename="package://snp_automate_2023/meshes/visual/steel_table.ply"/>
+      </geometry>
+      <material name="dark_gray"/>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://snp_automate_2023/meshes/collision/steel_table.ply"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="world_to_table" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="world"/>
+    <child link="table"/>
+  </joint>
+
+  <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
+  <xacro:include filename="$(find ur_description)/urdf/ur.ros2_control.xacro"/>
+
+  <xacro:ur_robot
+    name="ur5"
+    tf_prefix=""
+    parent="table"
+    joint_limits_parameters_file="$(find ur_description)/config/ur5/joint_limits.yaml"
+    kinematics_parameters_file="$(find snp_automate_2023)/config/ur5_calibration.yaml"
+    physical_parameters_file="$(find ur_description)/config/ur5/physical_parameters.yaml"
+    visual_parameters_file="$(find ur_description)/config/ur5/visual_parameters.yaml"
+    generate_ros2_control_tag="false" >
+    <origin xyz="-0.5 0 0.726" rpy="0 0 1.5708"/>
+  </xacro:ur_robot>
+
+  <!-- ros2_control configuration for UR5 -->
+  <!-- When using ur_control.launch.py, it will pass use_fake_hardware parameter to control sim vs real -->
+  <xacro:ur_ros2_control
+    name="ur5"
+    robot_ip="$(arg robot_ip)"
+    tf_prefix=""
+    hash_kinematics=""
+    script_filename="$(arg script_filename)"
+    output_recipe_filename="$(arg output_recipe_filename)"
+    input_recipe_filename="$(arg input_recipe_filename)"
+    use_fake_hardware="$(arg use_fake_hardware)"
+    fake_sensor_commands="$(arg fake_sensor_commands)"
+    headless_mode="$(arg headless_mode)"
+  />
+
+  <!-- Load camera calibration from YAML file -->
+  <xacro:property name="camera_cal" value="${xacro.load_yaml('$(find snp_automate_2023)/config/calibration.yaml')}" />
+
+  <!-- Camera mount (visual only) -->
+  <link name="camera_mount">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://snp_automate_2023/meshes/realsenseL515WristMount.STL"/>
+      </geometry>
+      <material name="light_gray"/>
+    </visual>
+  </link>
+
+  <joint name="tool0_to_camera_mount" type="fixed">
+    <parent link="tool0"/>
+    <child link="camera_mount"/>
+    <origin xyz="0 0 0" rpy="0 0 0.785"/>
+  </joint>
+
+  <link name="camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.0305" length="0.026"/>
+      </geometry>
+      <material name="dark_gray"/>
+    </visual>
+  </link>
+
+  <joint name="camera_mount_to_camera_link" type="fixed">
+    <parent link="camera_mount"/>
+    <child link="camera_link"/>
+    <origin xyz="0 0.13 0.013" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Camera optical frames - using calibrated transform from tool0 -->
+  <link name="camera_color_optical_frame"/>
+  <link name="camera_depth_optical_frame"/>
+
+  <joint name="tool0_to_camera_color_optical" type="fixed">
+    <parent link="tool0"/>
+    <child link="camera_color_optical_frame"/>
+    <origin xyz="${camera_cal['camera_mount_to_camera_pos']['x']} ${camera_cal['camera_mount_to_camera_pos']['y']} ${camera_cal['camera_mount_to_camera_pos']['z']}"
+            rpy="${camera_cal['camera_mount_to_camera_rpy']['x']} ${camera_cal['camera_mount_to_camera_rpy']['y']} ${camera_cal['camera_mount_to_camera_rpy']['z']}" />
+  </joint>
+
+  <joint name="tool0_to_camera_depth_optical" type="fixed">
+    <parent link="tool0"/>
+    <child link="camera_depth_optical_frame"/>
+    <origin xyz="${camera_cal['camera_mount_to_camera_pos']['x']} ${camera_cal['camera_mount_to_camera_pos']['y']} ${camera_cal['camera_mount_to_camera_pos']['z']}"
+            rpy="${camera_cal['camera_mount_to_camera_rpy']['x']} ${camera_cal['camera_mount_to_camera_rpy']['y']} ${camera_cal['camera_mount_to_camera_rpy']['z']}" />
+  </joint>
+
+  <link name="sand_tool">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.065" length="0.105"/>
+      </geometry>
+      <material name="dark_gray"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.065" length="0.10"/>
+      </geometry>
+      <material name="dark_gray"/>
+    </collision>
+  </link>
+  
+  <joint name="sand_tool_joint" type="fixed">
+    <parent link="tool0"/>
+    <child link="sand_tool"/>
+    <origin xyz="0 0 0.0525" rpy="0 0 0"/>
+  </joint>
+
+
+  <link name="sand_tcp"/>
+  <joint name="sand_tcp_joint" type="fixed">
+    <parent link="sand_tool"/>
+    <child link="sand_tcp"/>
+    <origin xyz="0 0 0.0575" rpy="0 3.1416 -1.571"/>
+  </joint>
+
+
+</robot>
