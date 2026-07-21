@@ -6,7 +6,7 @@
   <arg name="mesh_file" default="$(find-pkg-share snp_automate_2023)/meshes/test.ply"/>
   <arg name="scan_trajectory_file" default="$(find-pkg-share snp_automate_2023)/config/scan_traj_ur5.yaml"/>
   <arg name="verbose" default="True"/>
-  <arg name="scan_disabled_contact_links" default="[table, base]"/>
+  <arg name="scan_disabled_contact_links" default="[table, base, sand_tool]"/>
   <arg name="scan_reduced_contact_links" default="[sand_tcp, sand_tool]"/>
   <arg name="robot_description_file" default="$(find-pkg-share snp_automate_2023)/urdf/workcell_ur5.xacro"/>
   <arg name="robot_ip" default="192.168.56.30"/>

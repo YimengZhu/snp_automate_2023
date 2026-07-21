@@ -74,7 +74,7 @@
   />
 
   <!-- Load camera calibration from YAML file -->
-  <xacro:property name="camera_cal" value="${xacro.load_yaml('$(find snp_automate_2023)/config/calibration.yaml')}" />
+  <xacro:property name="camera_cal" value="${xacro.load_yaml('$(find snp_automate_2023)/config/cali.yaml')}" />
 
   <!-- Camera mount (visual only) -->
   <link name="camera_mount">
